@@ -12,150 +12,123 @@ class QuoteScreen extends ConsumerWidget {
     final cartItems = ref.watch(cartProvider);
     final currencyFormat = NumberFormat.currency(locale: 'ko_KR', symbol: '₩');
 
-    // 계산 로직
     int subtotal = ref.read(cartProvider.notifier).totalPrice;
-    int taxRefundEstimate = (subtotal * 0.07).round(); // 약 7% 환급 가정
-    int finalPrice = subtotal - taxRefundEstimate;
+    int taxRefund = (subtotal * 0.08).round(); // 8% 환급 가정
+    int total = subtotal - taxRefund;
 
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: Text("예상 견적서", style: appFont(size: 18, weight: FontWeight.w700)),
-        backgroundColor: AppColors.white,
-        foregroundColor: AppColors.textMain,
-        elevation: 0,
+        title: Text("나의 견적서", style: appFont(size: 18, weight: FontWeight.w700)),
+        backgroundColor: AppColors.background,
+        centerTitle: true,
         actions: [
-          // 장바구니 비우기 버튼
           IconButton(
-            icon: const Icon(Icons.delete_outline, color: AppColors.textSub),
-            onPressed: () {
-              ref.read(cartProvider.notifier).clearCart();
-              Navigator.pop(context);
-            },
+            icon: const Icon(Icons.delete_outline, color: AppColors.textGray),
+            onPressed: () => ref.read(cartProvider.notifier).clearCart(),
           )
         ],
       ),
       body: cartItems.isEmpty
           ? Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(Icons.shopping_cart_outlined, size: 64, color: AppColors.textSub),
-              const SizedBox(height: 16),
-              Text("담은 시술이 없습니다.", style: appFont(size: 16, color: AppColors.textSub)),
-            ],
-          )
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.receipt_long_outlined, size: 60, color: AppColors.textLight),
+            const SizedBox(height: 16),
+            Text("담은 시술이 없습니다.", style: appFont(size: 16, color: AppColors.textGray)),
+          ],
+        ),
       )
           : Column(
         children: [
-          // 1. 선택된 시술 리스트 (스크롤 가능)
           Expanded(
             child: ListView.separated(
               padding: const EdgeInsets.all(24),
               itemCount: cartItems.length,
-              separatorBuilder: (context, index) => const SizedBox(height: 12),
+              separatorBuilder: (_, __) => const SizedBox(height: 12),
               itemBuilder: (context, index) {
+                final item = cartItems[index];
                 return Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                      color: AppColors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10, offset: const Offset(0, 4))
-                      ]
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10, offset: const Offset(0, 4))],
                   ),
                   child: Row(
                     children: [
-                      // 작은 썸네일 아이콘
                       Container(
-                        width: 40, height: 40,
-                        decoration: BoxDecoration(color: AppColors.primaryPink, borderRadius: BorderRadius.circular(12)),
-                        child: const Icon(Icons.check, color: AppColors.primaryPinkStrong),
+                        width: 48, height: 48,
+                        decoration: BoxDecoration(color: AppColors.pinkSoft, borderRadius: BorderRadius.circular(12)),
+                        child: const Icon(Icons.spa, color: AppColors.pinkDeep),
                       ),
                       const SizedBox(width: 16),
-                      // 시술명 및 가격
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(cartItems[index].title, style: appFont(size: 16, weight: FontWeight.w700)),
-                            const SizedBox(height: 4),
-                            Text(currencyFormat.format(cartItems[index].price), style: appFont(size: 14, color: AppColors.textSub)),
+                            Text(item.title, style: appFont(size: 16, weight: FontWeight.w700)),
+                            Text(currencyFormat.format(item.price), style: appFont(size: 14, color: AppColors.textGray)),
                           ],
                         ),
                       ),
+                      IconButton(
+                        icon: const Icon(Icons.close, size: 18, color: AppColors.textLight),
+                        onPressed: () => ref.read(cartProvider.notifier).removeFromCart(item),
+                      )
                     ],
                   ),
                 );
               },
             ),
           ),
-
-          // 2. 최종 견적 요약 (영수증 스타일)
           Container(
-            padding: const EdgeInsets.fromLTRB(24, 30, 24, 40),
-            decoration: BoxDecoration(
+            padding: const EdgeInsets.all(24),
+            decoration: const BoxDecoration(
               color: AppColors.white,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
-              boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 20, offset: const Offset(0, -5))],
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
             child: Column(
               children: [
-                _buildRow("총 시술 금액", currencyFormat.format(subtotal)),
+                _buildSummaryRow("총 시술 금액", currencyFormat.format(subtotal)),
                 const SizedBox(height: 12),
-                _buildRow("예상 세금 환급금", "- ${currencyFormat.format(taxRefundEstimate)}", isHighlight: true),
-
-                const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 20),
-                    child: Divider(color: AppColors.background, thickness: 2)
-                ),
-
+                _buildSummaryRow("예상 세금 환급 (Tax Refund)", "- ${currencyFormat.format(taxRefund)}", isColor: true),
+                const Divider(height: 32),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text("최종 예상 금액", style: appFont(size: 18, weight: FontWeight.w800)),
-                    Text(currencyFormat.format(finalPrice),
-                        style: appFont(size: 24, weight: FontWeight.w800, color: AppColors.primaryPinkStrong)),
+                    Text("최종 예상 금액", style: appFont(size: 18, weight: FontWeight.w700)),
+                    Text(currencyFormat.format(total), style: appFont(size: 24, weight: FontWeight.w800, color: AppColors.pinkDeep)),
                   ],
                 ),
                 const SizedBox(height: 24),
-
-                // 견적 저장 버튼
                 SizedBox(
                   width: double.infinity,
                   height: 56,
                   child: ElevatedButton(
-                    onPressed: () {
-                      // TODO: Supabase 저장 로직
-                      ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text("견적서가 저장되었습니다!", style: appFont(color: Colors.white)),
-                            backgroundColor: AppColors.textMain,
-                          )
-                      );
-                    },
+                    onPressed: () {}, // Supabase 저장 로직 연결
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.textMain, // 확정 버튼은 진한색
+                      backgroundColor: AppColors.textBlack,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                      elevation: 0,
                     ),
-                    child: Text("견적서 저장하기", style: appFont(size: 16, color: Colors.white, weight: FontWeight.w700)),
+                    child: Text("견적서 저장하기", style: appFont(color: Colors.white, weight: FontWeight.w700)),
                   ),
                 ),
               ],
             ),
-          ),
+          )
         ],
       ),
     );
   }
 
-  Widget _buildRow(String label, String value, {bool isHighlight = false}) {
+  Widget _buildSummaryRow(String label, String value, {bool isColor = false}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: appFont(size: 16, color: AppColors.textSub)),
-        Text(value, style: appFont(size: 16, weight: FontWeight.w600, color: isHighlight ? AppColors.secondaryGreenStrong : AppColors.textMain)),
+        Text(label, style: appFont(color: AppColors.textGray)),
+        Text(value, style: appFont(weight: FontWeight.w600, color: isColor ? AppColors.greenDeep : AppColors.textBlack)),
       ],
     );
   }

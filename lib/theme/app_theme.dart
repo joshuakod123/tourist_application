@@ -2,33 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
-  // 배경색: 완전 흰색보다는 눈이 편한 옅은 회색 (토스 스타일)
-  static const Color background = Color(0xFFF2F4F6);
+  // Backgrounds: 눈이 편안한 파스텔 톤
+  static const Color background = Color(0xFFF2F4F6); // 토스 배경색 (연한 회색)
   static const Color white = Colors.white;
 
-  // 메인 컬러: 연핑크 (브랜드 컬러)
-  static const Color primaryPink = Color(0xFFFFEEF3); // 배경용 아주 연한 핑크
-  static const Color primaryPinkStrong = Color(0xFFFF4B77); // 포인트용 진한 핑크
+  // Brand Colors
+  static const Color pinkSoft = Color(0xFFFFF0F5); // 연핑크 (배경용)
+  static const Color pinkDeep = Color(0xFFFF5F85); // 진한 핑크 (버튼/강조)
 
-  // 서브 컬러: 연초록 (신뢰, 회복)
-  static const Color secondaryGreen = Color(0xFFE8F5E9); // 배경용 아주 연한 초록
-  static const Color secondaryGreenStrong = Color(0xFF00BFA5); // 포인트용 민트
+  static const Color greenSoft = Color(0xFFE0F2F1); // 연초록 (배경용)
+  static const Color greenDeep = Color(0xFF00BFA5); // 진한 초록 (신뢰/성공)
 
-  // 텍스트
-  static const Color textMain = Color(0xFF191F28); // 검정보다 부드러운 차콜
-  static const Color textSub = Color(0xFF8B95A1);  // 회색 텍스트
+  // Text Colors
+  static const Color textBlack = Color(0xFF191F28); // 완전 검정보다 부드러운 차콜
+  static const Color textGray = Color(0xFF8B95A1);  // 서브 텍스트
+  static const Color textLight = Color(0xFFB0B8C1); // 더 연한 텍스트
 }
 
-// 폰트 스타일 (토스처럼 굵고 시원하게)
+// Typography: 가독성 높은 Noto Sans 적용
 TextStyle appFont({
   double size = 16,
   FontWeight weight = FontWeight.w400,
-  Color color = AppColors.textMain
+  Color color = AppColors.textBlack,
+  double? height,
 }) {
   return GoogleFonts.notoSans(
     fontSize: size,
     fontWeight: weight,
     color: color,
-    height: 1.5, // 줄간격 넉넉하게
+    height: height ?? 1.5, // 줄간격을 넉넉하게 주어 읽기 편하게 함
   );
 }

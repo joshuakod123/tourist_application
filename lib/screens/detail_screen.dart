@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import '../models/treatment.dart';
 import '../theme/app_theme.dart';
 import '../providers/cart_provider.dart';
-import 'quote_screen.dart';
+
 
 class DetailScreen extends ConsumerWidget {
   final Treatment treatment;
@@ -17,23 +17,22 @@ class DetailScreen extends ConsumerWidget {
     final currencyFormat = NumberFormat.currency(locale: 'ko_KR', symbol: '₩');
 
     return Scaffold(
-      backgroundColor: AppColors.white, // 전체 흰색 배경
+      backgroundColor: AppColors.white,
       body: Stack(
         children: [
           CustomScrollView(
             slivers: [
-              // 1. 3D 뷰어 (상단 전체 차지)
               SliverAppBar(
-                expandedHeight: 400,
+                expandedHeight: 450,
                 pinned: true,
                 backgroundColor: AppColors.background,
-                leading: Container(
-                  margin: const EdgeInsets.all(8),
-                  decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                  child: IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Colors.black),
-                    onPressed: () => Navigator.pop(context),
+                leading: IconButton(
+                  icon: const Container(
+                      padding: EdgeInsets.all(8),
+                      decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                      child: Icon(Icons.arrow_back, color: Colors.black, size: 20)
                   ),
+                  onPressed: () => Navigator.pop(context),
                 ),
                 flexibleSpace: FlexibleSpaceBar(
                   background: treatment.model3dUrl != null
@@ -42,38 +41,38 @@ class DetailScreen extends ConsumerWidget {
                     alt: "3D Model",
                     autoRotate: true,
                     cameraControls: true,
-                    backgroundColor: AppColors.background,
+                    backgroundColor: AppColors.pinkSoft, // 연핑크 배경 위에서 모델링 회전
                   )
-                      : const Center(child: Text("3D 모델 준비중")),
+                      : Container(color: AppColors.pinkSoft, child: const Center(child: Text("3D 모델 준비중"))),
                 ),
               ),
-
-              // 2. 상세 설명 내용
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 30, 24, 120), // 하단 버튼 공간 확보
+                  padding: const EdgeInsets.fromLTRB(24, 32, 24, 120),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: AppColors.secondaryGreen,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text("외국인 부가세 환급 가능", style: appFont(size: 13, color: AppColors.secondaryGreenStrong, weight: FontWeight.w700)),
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(color: AppColors.greenSoft, borderRadius: BorderRadius.circular(8)),
+                        child: Text("외국인 세금 환급 가능", style: appFont(size: 13, color: AppColors.greenDeep, weight: FontWeight.w700)),
                       ),
                       const SizedBox(height: 16),
                       Text(treatment.title, style: appFont(size: 26, weight: FontWeight.w800)),
-                      const SizedBox(height: 10),
-                      Text(treatment.description, style: appFont(size: 16, color: AppColors.textSub, weight: FontWeight.w500)),
-
+                      const SizedBox(height: 12),
+                      Text(treatment.description, style: appFont(size: 16, color: AppColors.textGray, height: 1.6)),
                       const SizedBox(height: 40),
-                      Text("시술 정보", style: appFont(size: 18, weight: FontWeight.w700)),
-                      const SizedBox(height: 16),
-                      _buildInfoRow("시술 시간", "30분 내외"),
-                      _buildInfoRow("마취 방법", "연고 마취"),
-                      _buildInfoRow("회복 기간", "즉시 일상생활 가능"),
+
+                      // 시술 정보 아이콘
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceAround,
+                        children: [
+                          _buildIconInfo(Icons.timer_outlined, "30분"),
+                          _buildIconInfo(Icons.healing_outlined, "즉시 회복"),
+                          _buildIconInfo(Icons.local_hospital_outlined, "마취 없음"),
+                        ],
+                      ),
+                      const SizedBox(height: 40),
                     ],
                   ),
                 ),
@@ -81,26 +80,22 @@ class DetailScreen extends ConsumerWidget {
             ],
           ),
 
-          // 3. 하단 고정 버튼 (Floating Bottom Bar)
+          // 하단 고정 바 (Floating Bottom Bar)
           Positioned(
-            bottom: 0,
-            left: 0,
-            right: 0,
+            bottom: 0, left: 0, right: 0,
             child: Container(
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
               decoration: BoxDecoration(
                 color: Colors.white,
-                boxShadow: [
-                  BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 20, offset: const Offset(0, -5))
-                ],
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+                borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 20, offset: const Offset(0, -5))],
               ),
               child: Row(
                 children: [
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text("예상 견적", style: appFont(size: 13, color: AppColors.textSub)),
+                      Text("예상 견적", style: appFont(size: 13, color: AppColors.textGray)),
                       Text(currencyFormat.format(treatment.price), style: appFont(size: 20, weight: FontWeight.w800)),
                     ],
                   ),
@@ -108,11 +103,16 @@ class DetailScreen extends ConsumerWidget {
                   ElevatedButton(
                     onPressed: () {
                       ref.read(cartProvider.notifier).addToCart(treatment);
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => const QuoteScreen()));
+                      ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text("견적서에 추가되었습니다.", style: appFont(color: Colors.white)),
+                            backgroundColor: AppColors.textBlack,
+                            behavior: SnackBarBehavior.floating,
+                          )
+                      );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primaryPinkStrong,
-                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.pinkDeep,
                       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       elevation: 0,
@@ -122,22 +122,23 @@ class DetailScreen extends ConsumerWidget {
                 ],
               ),
             ),
-          ),
+          )
         ],
       ),
     );
   }
 
-  Widget _buildInfoRow(String label, String value) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(label, style: appFont(color: AppColors.textSub)),
-          Text(value, style: appFont(weight: FontWeight.w600)),
-        ],
-      ),
+  Widget _buildIconInfo(IconData icon, String text) {
+    return Column(
+      children: [
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: AppColors.background, shape: BoxShape.circle),
+          child: Icon(icon, color: AppColors.textBlack, size: 24),
+        ),
+        const SizedBox(height: 8),
+        Text(text, style: appFont(size: 14, weight: FontWeight.w600, color: AppColors.textGray)),
+      ],
     );
   }
 }
