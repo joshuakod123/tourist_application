@@ -6,7 +6,6 @@ import '../models/treatment.dart';
 import '../theme/app_theme.dart';
 import '../providers/cart_provider.dart';
 
-
 class DetailScreen extends ConsumerWidget {
   final Treatment treatment;
 
@@ -23,14 +22,14 @@ class DetailScreen extends ConsumerWidget {
           CustomScrollView(
             slivers: [
               SliverAppBar(
-                expandedHeight: 450,
+                expandedHeight: 400,
                 pinned: true,
                 backgroundColor: AppColors.background,
                 leading: IconButton(
-                  icon: const Container(
-                      padding: EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                      child: Icon(Icons.arrow_back, color: Colors.black, size: 20)
+                  icon: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                      child: const Icon(Icons.arrow_back, color: Colors.black, size: 20)
                   ),
                   onPressed: () => Navigator.pop(context),
                 ),
@@ -41,9 +40,9 @@ class DetailScreen extends ConsumerWidget {
                     alt: "3D Model",
                     autoRotate: true,
                     cameraControls: true,
-                    backgroundColor: AppColors.pinkSoft, // 연핑크 배경 위에서 모델링 회전
+                    backgroundColor: AppColors.primaryPink,
                   )
-                      : Container(color: AppColors.pinkSoft, child: const Center(child: Text("3D 모델 준비중"))),
+                      : Container(color: AppColors.primaryPink, child: const Center(child: Text("3D 모델 준비중"))),
                 ),
               ),
               SliverToBoxAdapter(
@@ -54,25 +53,17 @@ class DetailScreen extends ConsumerWidget {
                     children: [
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(color: AppColors.greenSoft, borderRadius: BorderRadius.circular(8)),
-                        child: Text("외국인 세금 환급 가능", style: appFont(size: 13, color: AppColors.greenDeep, weight: FontWeight.w700)),
+                        decoration: BoxDecoration(color: AppColors.secondaryGreen, borderRadius: BorderRadius.circular(8)),
+                        child: Text("외국인 세금 환급 가능", style: appFont(size: 13, color: AppColors.secondaryGreenStrong, weight: FontWeight.w700)),
                       ),
                       const SizedBox(height: 16),
-                      Text(treatment.title, style: appFont(size: 26, weight: FontWeight.w800)),
+                      Text(treatment.title, style: appFont(size: 24, weight: FontWeight.w800)),
                       const SizedBox(height: 12),
-                      Text(treatment.description, style: appFont(size: 16, color: AppColors.textGray, height: 1.6)),
+                      Text(treatment.description, style: appFont(size: 16, color: AppColors.textSub, height: 1.6)),
                       const SizedBox(height: 40),
-
-                      // 시술 정보 아이콘
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceAround,
-                        children: [
-                          _buildIconInfo(Icons.timer_outlined, "30분"),
-                          _buildIconInfo(Icons.healing_outlined, "즉시 회복"),
-                          _buildIconInfo(Icons.local_hospital_outlined, "마취 없음"),
-                        ],
-                      ),
-                      const SizedBox(height: 40),
+                      Text("시술 정보", style: appFont(size: 18, weight: FontWeight.w700)),
+                      const SizedBox(height: 16),
+                      // ... 아이콘 정보들 추가 가능
                     ],
                   ),
                 ),
@@ -80,7 +71,7 @@ class DetailScreen extends ConsumerWidget {
             ],
           ),
 
-          // 하단 고정 바 (Floating Bottom Bar)
+          // 하단 플로팅 버튼
           Positioned(
             bottom: 0, left: 0, right: 0,
             child: Container(
@@ -88,14 +79,16 @@ class DetailScreen extends ConsumerWidget {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-                boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 20, offset: const Offset(0, -5))],
+                boxShadow: [
+                  BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 20, offset: const Offset(0, -5))
+                ],
               ),
               child: Row(
                 children: [
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text("예상 견적", style: appFont(size: 13, color: AppColors.textGray)),
+                      Text("예상 견적", style: appFont(size: 13, color: AppColors.textSub)),
                       Text(currencyFormat.format(treatment.price), style: appFont(size: 20, weight: FontWeight.w800)),
                     ],
                   ),
@@ -105,19 +98,19 @@ class DetailScreen extends ConsumerWidget {
                       ref.read(cartProvider.notifier).addToCart(treatment);
                       ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text("견적서에 추가되었습니다.", style: appFont(color: Colors.white)),
-                            backgroundColor: AppColors.textBlack,
+                            content: Text("견적서에 담겼습니다.", style: appFont(color: Colors.white)),
+                            backgroundColor: AppColors.textMain,
                             behavior: SnackBarBehavior.floating,
                           )
                       );
                     },
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.pinkDeep,
+                      backgroundColor: AppColors.primaryPinkStrong,
                       padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       elevation: 0,
                     ),
-                    child: Text("견적서 담기", style: appFont(size: 16, weight: FontWeight.w700, color: Colors.white)),
+                    child: Text("담기", style: appFont(size: 16, weight: FontWeight.w700, color: Colors.white)),
                   ),
                 ],
               ),
@@ -125,20 +118,6 @@ class DetailScreen extends ConsumerWidget {
           )
         ],
       ),
-    );
-  }
-
-  Widget _buildIconInfo(IconData icon, String text) {
-    return Column(
-      children: [
-        Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: AppColors.background, shape: BoxShape.circle),
-          child: Icon(icon, color: AppColors.textBlack, size: 24),
-        ),
-        const SizedBox(height: 8),
-        Text(text, style: appFont(size: 14, weight: FontWeight.w600, color: AppColors.textGray)),
-      ],
     );
   }
 }

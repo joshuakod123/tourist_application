@@ -13,7 +13,7 @@ class QuoteScreen extends ConsumerWidget {
     final currencyFormat = NumberFormat.currency(locale: 'ko_KR', symbol: '₩');
 
     int subtotal = ref.read(cartProvider.notifier).totalPrice;
-    int taxRefund = (subtotal * 0.08).round(); // 8% 환급 가정
+    int taxRefund = (subtotal * 0.08).round();
     int total = subtotal - taxRefund;
 
     return Scaffold(
@@ -24,22 +24,13 @@ class QuoteScreen extends ConsumerWidget {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.delete_outline, color: AppColors.textGray),
+            icon: const Icon(Icons.delete_outline, color: AppColors.textSub),
             onPressed: () => ref.read(cartProvider.notifier).clearCart(),
           )
         ],
       ),
       body: cartItems.isEmpty
-          ? Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.receipt_long_outlined, size: 60, color: AppColors.textLight),
-            const SizedBox(height: 16),
-            Text("담은 시술이 없습니다.", style: appFont(size: 16, color: AppColors.textGray)),
-          ],
-        ),
-      )
+          ? Center(child: Text("담은 시술이 없습니다.", style: appFont(color: AppColors.textSub)))
           : Column(
         children: [
           Expanded(
@@ -54,14 +45,13 @@ class QuoteScreen extends ConsumerWidget {
                   decoration: BoxDecoration(
                     color: AppColors.white,
                     borderRadius: BorderRadius.circular(20),
-                    boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 10, offset: const Offset(0, 4))],
                   ),
                   child: Row(
                     children: [
                       Container(
                         width: 48, height: 48,
-                        decoration: BoxDecoration(color: AppColors.pinkSoft, borderRadius: BorderRadius.circular(12)),
-                        child: const Icon(Icons.spa, color: AppColors.pinkDeep),
+                        decoration: BoxDecoration(color: AppColors.primaryPink, borderRadius: BorderRadius.circular(12)),
+                        child: const Icon(Icons.spa, color: AppColors.primaryPinkStrong),
                       ),
                       const SizedBox(width: 16),
                       Expanded(
@@ -69,14 +59,10 @@ class QuoteScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(item.title, style: appFont(size: 16, weight: FontWeight.w700)),
-                            Text(currencyFormat.format(item.price), style: appFont(size: 14, color: AppColors.textGray)),
+                            Text(currencyFormat.format(item.price), style: appFont(size: 14, color: AppColors.textSub)),
                           ],
                         ),
                       ),
-                      IconButton(
-                        icon: const Icon(Icons.close, size: 18, color: AppColors.textLight),
-                        onPressed: () => ref.read(cartProvider.notifier).removeFromCart(item),
-                      )
                     ],
                   ),
                 );
@@ -91,29 +77,16 @@ class QuoteScreen extends ConsumerWidget {
             ),
             child: Column(
               children: [
-                _buildSummaryRow("총 시술 금액", currencyFormat.format(subtotal)),
+                _buildRow("총 시술 금액", currencyFormat.format(subtotal)),
                 const SizedBox(height: 12),
-                _buildSummaryRow("예상 세금 환급 (Tax Refund)", "- ${currencyFormat.format(taxRefund)}", isColor: true),
+                _buildRow("예상 환급금", "- ${currencyFormat.format(taxRefund)}", isColor: true),
                 const Divider(height: 32),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text("최종 예상 금액", style: appFont(size: 18, weight: FontWeight.w700)),
-                    Text(currencyFormat.format(total), style: appFont(size: 24, weight: FontWeight.w800, color: AppColors.pinkDeep)),
+                    Text(currencyFormat.format(total), style: appFont(size: 24, weight: FontWeight.w800, color: AppColors.primaryPinkStrong)),
                   ],
-                ),
-                const SizedBox(height: 24),
-                SizedBox(
-                  width: double.infinity,
-                  height: 56,
-                  child: ElevatedButton(
-                    onPressed: () {}, // Supabase 저장 로직 연결
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.textBlack,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                    child: Text("견적서 저장하기", style: appFont(color: Colors.white, weight: FontWeight.w700)),
-                  ),
                 ),
               ],
             ),
@@ -123,12 +96,12 @@ class QuoteScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSummaryRow(String label, String value, {bool isColor = false}) {
+  Widget _buildRow(String label, String value, {bool isColor = false}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: appFont(color: AppColors.textGray)),
-        Text(value, style: appFont(weight: FontWeight.w600, color: isColor ? AppColors.greenDeep : AppColors.textBlack)),
+        Text(label, style: appFont(color: AppColors.textSub)),
+        Text(value, style: appFont(weight: FontWeight.w600, color: isColor ? AppColors.secondaryGreenStrong : AppColors.textMain)),
       ],
     );
   }
